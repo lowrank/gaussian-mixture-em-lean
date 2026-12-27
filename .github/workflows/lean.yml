@@ -1,0 +1,63 @@
+name: Lean
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Check the Palomar metadata, source files and theorem list
+        env:
+          PALOMAR_REVISION: e6254aed82dfc3bace3b4a7109c2c29a1cca56e8
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq python3-yaml bubblewrap
+          verifier="$RUNNER_TEMP/palomar-verifier"
+          git init -q "$verifier"
+          git -C "$verifier" fetch -q --depth 1 https://github.com/PalomarRegistry/PalomarSubmission.git "$PALOMAR_REVISION"
+          git -C "$verifier" checkout -q --detach FETCH_HEAD
+          PYTHONPATH="$verifier" /usr/bin/python3 - <<'PYTHON'
+          from pathlib import Path
+          from scripts.source_requirements import inspect_lean_sources
+          from scripts.submission_contract import load_formalization_metadata
+          from scripts.verify_submission import load_comparator_config
+
+          metadata = load_formalization_metadata(Path("formalization.yaml"))
+          config = load_comparator_config(Path("comparator.json"))
+          summary, errors = inspect_lean_sources(Path.cwd())
+          if errors:
+              raise SystemExit("\n".join(map(str, errors)))
+          if [item["declaration"] for item in metadata["alignment"]] != config["theorem_names"]:
+              raise SystemExit("The source alignment and the Comparator theorem list differ")
+          print(f"Validated {len(config['theorem_names'])} targets and {summary['files_checked']} Lean files")
+          PYTHON
+      - uses: leanprover/lean-action@841eaf6e2f0625d0822542fb7d8c2ebde453927c
+        with:
+          auto-config: false
+          build: false
+          use-mathlib-cache: false
+          use-github-cache: false
+      - name: Fetch compiled dependencies for the project imports
+        run: |
+          lake exe cache get Mathlib.Probability.Distributions.Gaussian.Real \
+            Mathlib.MeasureTheory.Integral.Prod Mathlib.Analysis.SpecialFunctions.Pow.Real \
+            Mathlib.Algebra.BigOperators.Ring.Finset Mathlib.Basic.Real.Basic \
+            Mathlib.Tactic.FieldSimp Mathlib.Tactic.LinearCombination Mathlib.Tactic.Linarith \
+            Mathlib.Tactic.NormNum Mathlib.Tactic.Positivity Mathlib.Tactic.Ring
+      - name: Compile the library, challenge and solution
+        run: lake build
+      - name: Audit all project declarations
+        run: lake env lean -DwarningAsError=true scripts/Audit.lean
+      - name: Replay the solution with sandboxed Comparator
+        run: |
+          if [ -f /proc/sys/kernel/apparmor_restrict_unprivileged_userns ]; then
+            sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          fi
+          ./scripts/verify-comparator.sh

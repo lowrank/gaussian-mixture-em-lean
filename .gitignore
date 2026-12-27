@@ -1,0 +1,6 @@
+/.lake/
+/lean-toolchain.tmp
+/paper/
+*.tex
+*.bib
+*.pdf

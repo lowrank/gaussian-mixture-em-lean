@@ -1,0 +1,73 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: v0.4
+
+project:
+  name: Population EM for merging Gaussian components
+  description: >-
+    For a univariate Gaussian mixture fitted to the standard normal law, one
+    population EM step preserves positivity and matches the first two raw moments.
+    If the fitted components coincide, one step recovers the target. For two
+    components we prove fourth-order Hermite rigidity and compute the fourth
+    coefficient on the normalized moment branch. We also derive a last-iterate
+    bound from a scalar loss decrease and prove that an independent transverse
+    factor preserves the axial update and its KL divergence.
+  authors: [Yimin Zhong]
+  responsible_maintainers: [Yimin Zhong]
+  license: Apache-2.0
+
+sources:
+  - title: Convergence rates and limiting profiles for merging Gaussian components under population EM
+    type: paper
+    relationship: formalizes
+    location: Equations (2.2), (4.1), (4.3), (5.5), (7.8) and (8.3), and the rigidity argument in Section 4.
+    note: Unpublished manuscript. The formalized statements below are parts of its proofs.
+
+classification:
+  arxiv: [stat.ML, stat.CO]
+  msc2020: [62H30, 62F10]
+
+automation:
+  methods:
+    - method: agent
+      models: [GPT-6]
+      framework: OpenAI Codex
+      tool_setup: Lean 4.35.0 and mathlib v4.35.0.
+      prompting_notes: The maintainer directed the project. The agent wrote the Lean statements, proofs, and verification setup.
+
+review:
+  status: agent-reviewed
+  notes: The source statements were compared with the Lean signatures. CI builds the development, audits axiom dependencies, and replays the solution against the challenge.
+
+status:
+  scope: >-
+    Seven results about individual EM updates, two-component moment equations,
+    scalar descent, and tensoring with an independent probability law. The
+    end-to-end formalization of Theorems 2.1 through 2.3 remains open.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+
+alignment:
+  - declaration: GaussianMixtureEM.Palomar.univariate_update
+    source: Equations (2.2), (4.1) and (4.3) in dimension one.
+  - declaration: GaussianMixtureEM.Palomar.coincident_update
+    source: Equation (4.1) for components with a common mean and variance.
+  - declaration: GaussianMixtureEM.Palomar.fourth_order_rigidity
+    source: The two-component instance of the Hermite moment obstruction used in Lemma 4.1.
+  - declaration: GaussianMixtureEM.Palomar.two_point_coefficient
+    source: The coefficient identities in (7.8), expressed in the normalized shape parameter tau.
+  - declaration: GaussianMixtureEM.Palomar.power_loss_bound
+    source: The scalar recursion following (5.5) in the proof of Proposition 5.2.
+  - declaration: GaussianMixtureEM.Palomar.product_density
+    source: The density factorization and KL identity following (8.3).
+  - declaration: GaussianMixtureEM.Palomar.product_update
+    source: The axial, transverse, and mixed moments of the update following (8.3).
+
+fidelity:
+  divergences: >-
+    Fourth-order rigidity is proved for two components. The scale coefficient
+    assumes the normalized moment equations. The scalar loss bound assumes the
+    one-step decrease for the given sequence. The product identities hold for
+    probability spaces and coordinate statistics under the hypotheses in the
+    challenge. Identifying the actual EM trajectories with the asymptotic
+    regimes in Theorems 2.1 through 2.3 requires further analysis.

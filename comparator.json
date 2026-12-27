@@ -1,0 +1,18 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "GaussianMixtureEM.Palomar.univariate_update",
+    "GaussianMixtureEM.Palomar.coincident_update",
+    "GaussianMixtureEM.Palomar.fourth_order_rigidity",
+    "GaussianMixtureEM.Palomar.two_point_coefficient",
+    "GaussianMixtureEM.Palomar.power_loss_bound",
+    "GaussianMixtureEM.Palomar.product_density",
+    "GaussianMixtureEM.Palomar.product_update"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
