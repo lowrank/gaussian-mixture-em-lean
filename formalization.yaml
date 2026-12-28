@@ -15,7 +15,7 @@ project:
   license: Apache-2.0
 
 sources:
-  - title: Convergence rates and limiting profiles for merging Gaussian components under population EM
+  - title: Sharp convergence rates of EM for over-specified Gaussian mixtures with one true component
     type: paper
     relationship: formalizes
     location: Equations (2.2), (4.1), (4.3), (5.5), (7.8) and (8.3), and the rigidity argument in Section 4.
@@ -76,7 +76,7 @@ alignment:
   - declaration: GaussianMixtureEM.Palomar.coincident_mixture_obstruction
     source: Section 1. The coincident-component initialization produces a fixed point of strictly positive forward KL whenever the true components are distinct and there are at least two.
   - declaration: GaussianMixtureEM.Palomar.split_trajectories
-    source: End of the proof of Theorem 1.1(ii). Refining the labels preserves the fitted law and the grouped error (1.1) at every iteration.
+    source: End of the proof of Theorem 1.1(2). Refining the labels preserves the fitted law and the grouped error (1.1) at every iteration.
   - declaration: GaussianMixtureEM.Palomar.mixture_kl_decrease
     source: Section 2. The complete-data KL lower bound for the likelihood gain used in (2.5), with the real loss identified with the forward measure KL.
   - declaration: GaussianMixtureEM.Palomar.gaussian_location_jets
@@ -88,11 +88,11 @@ alignment:
   - declaration: GaussianMixtureEM.Palomar.local_descent_rates
     source: Lemma 2.2. Local squared-step decrease and slope control imply trapping, finite length, convergence, and both upper powers for the loss and its root.
   - declaration: GaussianMixtureEM.Palomar.last_crossing_bound
-    source: Proof of Theorem 1.1(ii). The last factor-two crossing yields the lower bound on the root-mean-square location within the invariant region.
+    source: Proof of Theorem 1.1(2). The last factor-two crossing yields the lower bound on the root-mean-square location within the invariant region.
   - declaration: GaussianMixtureEM.Palomar.quadratic_em_step
     source: The squared-step lower bound on the KL decrease in (2.5), with explicit coordinate bounds on the stated parameter box.
   - declaration: GaussianMixtureEM.Palomar.local_mixture_rates
-    source: Theorem 1.1(i) and Lemma 2.2. For the actual EM map the local slope and grouped-error estimates imply finite length, a positive exact limiting split, and the two upper powers with the largest group size.
+    source: Theorem 1.1(1) and Lemma 2.2. For the actual EM map the local slope and grouped-error estimates imply finite length, a positive exact limiting split, and the two upper powers with the largest group size.
 
 fidelity:
   divergences: >-
