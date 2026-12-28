@@ -329,6 +329,30 @@ theorem quadratic_em_step {ι : Type u} {κ : Type v} [Fintype ι] [Nonempty ι]
       ((σ.variance i : ℝ)-(θ.variance i : ℝ))^2 ≤ (8*V^2/w)*G := by
   sorry
 
+/-- Local slope and error estimates for the actual EM updates imply convergence
+to a positive exact split and the two upper rates. The largest group sets the powers. -/
+theorem local_mixture_rates {ι : Type u} {κ : Type v} [Fintype ι] [Nonempty ι]
+    [Fintype κ] [Nonempty κ] [DecidableEq κ] (τ : GaussianFit κ) (g : ι → κ)
+    (θ : ℕ → GaussianFit ι) (center : GaussianFit ι) (hrun : ∀ t, IsEMStep τ.law (θ t) (θ (t+1)))
+    {w V B C R : ℝ} (hw : 0 < w) (hV : 0 < V) (hB : 0 < B) (hC : 0 ≤ C) :
+    let r := Finset.univ.sup fun a : κ ↦ (Finset.univ.filter fun i : ι ↦ g i = a).card
+    let n := 4*r-2
+    let A := 4 + 2*V/w + 8*V^2/w
+    let x (σ : GaussianFit ι) := (σ.weight, σ.mean, fun i ↦ (σ.variance i : ℝ))
+    let D (t : ℕ) := forwardKL τ (θ t)
+    let a (t : ℕ) := (D t)^(((n+2 : ℕ) : ℝ)⁻¹)
+    (∀ t, dist (x (θ t)) (x center) < R →
+      (∀ i, w ≤ (θ (t+1)).weight i ∧ ((θ t).variance i : ℝ) ≤ V ∧ ((θ (t+1)).variance i : ℝ) ≤ V) ∧
+      a t^(n+1) ≤ B*dist (x (θ t)) (x (θ (t+1))) ∧ WithinError τ g (θ t) (C*a t)) →
+    dist (x (θ 0)) (x center) + A*(n+2 : ℕ)*B*a 0 < R →
+    Summable (fun t ↦ dist (x (θ t)) (x (θ (t+1)))) ∧
+    (∃ limit : GaussianFit ι, WithinError τ g limit 0 ∧
+      Filter.Tendsto (fun t ↦ x (θ t)) Filter.atTop (nhds (x limit))) ∧
+    ∀ t : ℕ, 0 < t →
+      let z := (A*B^2)⁻¹ * ((n : ℝ)/(n+2 : ℕ)) * t
+      WithinError τ g (θ t) (C*z^(-(n : ℝ)⁻¹)) ∧ D t ≤ z^(-((n+2 : ℕ) : ℝ)/n) := by
+  sorry
+
 end SeveralTargets
 
 end Palomar

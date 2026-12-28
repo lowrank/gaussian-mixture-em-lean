@@ -19,7 +19,8 @@
     "GaussianMixtureEM.Palomar.ou_generator",
     "GaussianMixtureEM.Palomar.local_descent_rates",
     "GaussianMixtureEM.Palomar.last_crossing_bound",
-    "GaussianMixtureEM.Palomar.quadratic_em_step"
+    "GaussianMixtureEM.Palomar.quadratic_em_step",
+    "GaussianMixtureEM.Palomar.local_mixture_rates"
   ],
   "permitted_axioms": [
     "propext",

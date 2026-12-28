@@ -8,7 +8,7 @@ With **several true Gaussians**, the sharp rate theorem in the manuscript is loc
 
 ## Palomar statements
 
-The independent challenge imports mathlib. The solution proves the eighteen statements from the proof library. The metadata records the source for each statement. [Challenge](Challenge.lean) · [Solution](Solution.lean) · [Source alignment](formalization.yaml) · [Comparator](comparator.json)
+The independent challenge imports mathlib. The solution proves the nineteen statements from the proof library. The metadata records the source for each statement. [Challenge](Challenge.lean) · [Solution](Solution.lean) · [Source alignment](formalization.yaml) · [Comparator](comparator.json)
 
 ### One true component
 
@@ -37,10 +37,11 @@ The independent challenge imports mathlib. The solution proves the eighteen stat
 | `local_descent_rates` | Local squared-step and slope estimates keep the iterates in a ball and imply summable path length, convergence and the upper rates. |
 | `last_crossing_bound` | A scale satisfying the invariant-region estimates has the matching lower bound after a factor-two decrease, even if the scale is nonmonotone. |
 | `quadratic_em_step` | On a box with updated weights bounded below and variances bounded above, the forward KL decrease controls each squared change in a weight, mean or variance with an explicit constant. |
+| `local_mixture_rates` | For the actual EM updates, local estimates on the slope and grouped error imply convergence to a positive exact split with finite path length. The largest group sets both exponents. |
 
 ### What remains in Lean
 
-For several true components, the complete statement uses the actual EM iterates, grouped error and forward KL, and includes attainment at every prescribed positive split. It is recorded as a proposition. The library also applies the upper rate calculation to the actual EM map under explicit local estimates. [Statement and conditional upper bound](GaussianMixtureEM/RateStatement.lean)
+For several true components, the complete statement uses the actual EM iterates, grouped error and forward KL, and includes attainment at every prescribed positive split. It is recorded as a proposition. The conditional upper bound proves that every fitted mean and variance converges to its assigned target and that every group recovers its target mass. The terminal weights within a group may depend on the start. [Statement and conditional upper bound](GaussianMixtureEM/RateStatement.lean)
 
 The missing steps include uniform Taylor estimates, the moment-rank theorem for three or more distinct shapes, and the gradient and error inequalities for arbitrary positive splits. For the lower bound, the invariant region and the selection of a trajectory converging to the prescribed split still need proofs.
 
@@ -60,7 +61,7 @@ lake build
 lake env lean -DwarningAsError=true scripts/Audit.lean
 ```
 
-Only the independent specification in `Challenge.lean` uses `sorry` for its eighteen target statements. Every solution and proof-library declaration is checked without `sorry`. The audit checks all public and private proof declarations, including the solutions, for dependence on axioms outside `propext`, `Classical.choice`, and `Quot.sound`.
+Only the independent specification in `Challenge.lean` uses `sorry` for its nineteen target statements. Every solution and proof-library declaration is checked without `sorry`. The audit checks all public and private proof declarations, including the solutions, for dependence on axioms outside `propext`, `Classical.choice`, and `Quot.sound`.
 
 On Linux with Bubblewrap user namespaces enabled, run the same sandboxed proof replay as GitHub CI with
 

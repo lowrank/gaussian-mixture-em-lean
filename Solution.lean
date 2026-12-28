@@ -258,6 +258,43 @@ theorem quadratic_em_step {ι : Type u} {κ : Type v} [Fintype ι] [Nonempty ι]
   obtain rfl := eq_stepTo τ θ h
   exact quadratic_step τ θ i hw hV hw' ho hn
 
+/-- Local slope and error estimates for the actual EM updates imply convergence
+to a positive exact split and the two upper rates. The largest group sets the powers. -/
+theorem local_mixture_rates {ι : Type u} {κ : Type v} [Fintype ι] [Nonempty ι]
+    [Fintype κ] [Nonempty κ] [DecidableEq κ] (τ : GaussianFit κ) (g : ι → κ)
+    (θ : ℕ → GaussianFit ι) (center : GaussianFit ι) (hrun : ∀ t, IsEMStep τ.law (θ t) (θ (t+1)))
+    {w V B C R : ℝ} (hw : 0 < w) (hV : 0 < V) (hB : 0 < B) (hC : 0 ≤ C) :
+    let r := Finset.univ.sup fun a : κ ↦ (Finset.univ.filter fun i : ι ↦ g i = a).card
+    let n := 4*r-2
+    let A := 4 + 2*V/w + 8*V^2/w
+    let x (σ : GaussianFit ι) := (σ.weight, σ.mean, fun i ↦ (σ.variance i : ℝ))
+    let D (t : ℕ) := forwardKL τ (θ t)
+    let a (t : ℕ) := (D t)^(((n+2 : ℕ) : ℝ)⁻¹)
+    (∀ t, dist (x (θ t)) (x center) < R →
+      (∀ i, w ≤ (θ (t+1)).weight i ∧ ((θ t).variance i : ℝ) ≤ V ∧ ((θ (t+1)).variance i : ℝ) ≤ V) ∧
+      a t^(n+1) ≤ B*dist (x (θ t)) (x (θ (t+1))) ∧ WithinError τ g (θ t) (C*a t)) →
+    dist (x (θ 0)) (x center) + A*(n+2 : ℕ)*B*a 0 < R →
+    Summable (fun t ↦ dist (x (θ t)) (x (θ (t+1)))) ∧
+    (∃ limit : GaussianFit ι, WithinError τ g limit 0 ∧
+      Filter.Tendsto (fun t ↦ x (θ t)) Filter.atTop (nhds (x limit))) ∧
+    ∀ t : ℕ, 0 < t →
+      let z := (A*B^2)⁻¹ * ((n : ℝ)/(n+2 : ℕ)) * t
+      WithinError τ g (θ t) (C*z^(-(n : ℝ)⁻¹)) ∧ D t ≤ z^(-((n+2 : ℕ) : ℝ)/n) := by
+  intro r n A x D a hloc hstart
+  have hr : 0 < r := by
+    let i : ι := Classical.choice inferInstance
+    have hi : 0 < (Finset.univ.filter fun j : ι ↦ g j = g i).card :=
+      Finset.card_pos.mpr ⟨i, Finset.mem_filter.mpr ⟨Finset.mem_univ _,rfl⟩⟩
+    exact hi.trans_le (Finset.le_sup (f := fun a ↦ (Finset.univ.filter fun j : ι ↦ g j = a).card)
+      (Finset.mem_univ (g i)))
+  have h := rates_of_local_estimates τ g θ center hrun r hr hw hV hB hC (fun t ht ↦
+    ⟨(hloc t ht).1, (hloc t ht).2.1, (groupedError_le_iff _ _ _ _).2 (hloc t ht).2.2⟩) hstart
+  obtain ⟨limit,he,ht⟩ := h.2.1
+  refine ⟨h.1, ⟨limit, (groupedError_le_iff _ _ _ _).mp he.le, ?_⟩,
+    fun t hpos ↦ ⟨(groupedError_le_iff _ _ _ _).mp ((h.2.2 t hpos).1), (h.2.2 t hpos).2⟩⟩
+  exact Metric.tendsto_nhds.mpr fun ε hε ↦ by
+    simpa only [show x = coordinates from rfl, dist_coordinates] using (Metric.tendsto_nhds.mp ht ε hε)
+
 end SeveralTargets
 
 end Palomar

@@ -45,7 +45,7 @@ review:
 
 status:
   scope: >-
-    Eighteen Palomar theorems across two manuscripts. The eleven several-target
+    Nineteen Palomar theorems across two manuscripts. The twelve several-target
     statements concern exact trajectories, KL descent, Gaussian derivatives,
     moment rank, and the upper and lower rate arguments. The several-target
     Theorem 1.1 and the single-target Theorems 2.1 through 2.3 have partial proofs in Lean.
@@ -91,6 +91,8 @@ alignment:
     source: Proof of Theorem 1.1(ii). The last factor-two crossing yields the lower bound on the root-mean-square location within the invariant region.
   - declaration: GaussianMixtureEM.Palomar.quadratic_em_step
     source: The squared-step lower bound on the KL decrease in (2.5), with explicit coordinate bounds on the stated parameter box.
+  - declaration: GaussianMixtureEM.Palomar.local_mixture_rates
+    source: Theorem 1.1(i) and Lemma 2.2. For the actual EM map the local slope and grouped-error estimates imply finite length, a positive exact limiting split, and the two upper powers with the largest group size.
 
 fidelity:
   divergences: >-
