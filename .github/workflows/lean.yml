@@ -48,7 +48,11 @@ jobs:
         run: |
           lake exe cache get Mathlib.Probability.Distributions.Gaussian.Real \
             Mathlib.MeasureTheory.Integral.Prod Mathlib.Analysis.SpecialFunctions.Pow.Real \
-            Mathlib.Algebra.BigOperators.Ring.Finset Mathlib.Basic.Real.Basic \
+            Mathlib.Analysis.Calculus.Deriv.Polynomial Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas \
+            Mathlib.InformationTheory.KullbackLeibler.Basic Mathlib.Analysis.SpecialFunctions.Sqrt \
+            Mathlib.LinearAlgebra.Matrix.Notation Mathlib.LinearAlgebra.Matrix.Determinant.Basic \
+            Mathlib.Algebra.Order.Chebyshev Mathlib.Data.Nat.Find Mathlib.Topology.Algebra.InfiniteSum.Real \
+            Mathlib.Tactic.FinCases Mathlib.Algebra.BigOperators.Ring.Finset Mathlib.Basic.Real.Basic \
             Mathlib.Tactic.FieldSimp Mathlib.Tactic.LinearCombination Mathlib.Tactic.Linarith \
             Mathlib.Tactic.NormNum Mathlib.Tactic.Positivity Mathlib.Tactic.Ring
       - name: Compile the library, challenge and solution

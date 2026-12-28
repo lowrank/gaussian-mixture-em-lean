@@ -5,3 +5,13 @@ public import GaussianMixtureEM.Product
 public import GaussianMixtureEM.Descent
 public import GaussianMixtureEM.Iteration
 public import GaussianMixtureEM.Hermite
+public import GaussianMixtureEM.Coercivity
+public import GaussianMixtureEM.Identifiability
+public import GaussianMixtureEM.Jets
+public import GaussianMixtureEM.Likelihood
+public import GaussianMixtureEM.LocalRates
+public import GaussianMixtureEM.MomentRank
+public import GaussianMixtureEM.OrnsteinUhlenbeck
+public import GaussianMixtureEM.RateStatement
+public import GaussianMixtureEM.Several
+public import GaussianMixtureEM.Target

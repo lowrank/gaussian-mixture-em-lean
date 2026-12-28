@@ -2,15 +2,14 @@
 version: v0.4
 
 project:
-  name: Population EM for merging Gaussian components
+  name: Population EM for over-specified Gaussian mixtures
   description: >-
-    For a univariate Gaussian mixture fitted to the standard normal law, one
-    population EM step preserves positivity and matches the first two raw moments.
-    If the fitted components coincide, one step recovers the target. For two
-    components we prove fourth-order Hermite rigidity and compute the fourth
-    coefficient on the normalized moment branch. We also derive a last-iterate
-    bound from a scalar loss decrease and prove that an independent transverse
-    factor preserves the axial update and its KL divergence.
+    Population EM with free weights, means and variances for finite univariate
+    Gaussian mixtures. The development proves the exact update, KL descent, an
+    obstruction to global convergence with several true components, independence
+    of the normalized Gaussian derivatives, the two-shape Jacobian formula,
+    and two rate implications. It also includes the standard-normal and product
+    identities from the single-target manuscript.
   authors: [Yimin Zhong]
   responsible_maintainers: [Yimin Zhong]
   license: Apache-2.0
@@ -21,6 +20,12 @@ sources:
     relationship: formalizes
     location: Equations (2.2), (4.1), (4.3), (5.5), (7.8) and (8.3), and the rigidity argument in Section 4.
     note: Unpublished manuscript. The formalized statements below are parts of its proofs.
+
+  - title: Local rates of EM for over-specified mixtures with several true Gaussians
+    type: paper
+    relationship: formalizes
+    location: Sections 1 through 4, including the independence assertion of Lemma 2.1, the descent argument of Lemma 2.2, and the two-shape case of Lemma 3.2.
+    note: Theorem 1.1 is stated for the exact EM map. The unproved parts are recorded under fidelity.
 
 classification:
   arxiv: [stat.ML, stat.CO]
@@ -40,9 +45,10 @@ review:
 
 status:
   scope: >-
-    Seven results about individual EM updates, two-component moment equations,
-    scalar descent, and tensoring with an independent probability law. The
-    end-to-end formalization of Theorems 2.1 through 2.3 remains open.
+    Eighteen Palomar theorems across two manuscripts. The eleven several-target
+    statements concern exact trajectories, KL descent, Gaussian derivatives,
+    moment rank, and the upper and lower rate arguments. The several-target
+    Theorem 1.1 and the single-target Theorems 2.1 through 2.3 have partial proofs in Lean.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: [propext, Classical.choice, Quot.sound]
@@ -63,6 +69,29 @@ alignment:
   - declaration: GaussianMixtureEM.Palomar.product_update
     source: The axial, transverse, and mixed moments of the update following (8.3).
 
+  - declaration: GaussianMixtureEM.Palomar.mixture_em_update
+    source: Sections 1 and 2. The exact EM iteration and its first two raw moments for a fixed Gaussian-mixture data law.
+  - declaration: GaussianMixtureEM.Palomar.exact_fit_stationary
+    source: Sections 1 and 2. All positive exact density fits are stationary.
+  - declaration: GaussianMixtureEM.Palomar.coincident_mixture_obstruction
+    source: Section 1. The coincident-component initialization produces a fixed point of strictly positive forward KL whenever the true components are distinct and there are at least two.
+  - declaration: GaussianMixtureEM.Palomar.split_trajectories
+    source: End of the proof of Theorem 1.1(ii). Refining the labels preserves the fitted law and the grouped error (1.1) at every iteration.
+  - declaration: GaussianMixtureEM.Palomar.mixture_kl_decrease
+    source: Section 2. The complete-data KL lower bound for the likelihood gain used in (2.5), with the real loss identified with the forward measure KL.
+  - declaration: GaussianMixtureEM.Palomar.gaussian_location_jets
+    source: Lemma 2.1, square integrability and independence of (2.1) in the L² space of the true mixture.
+  - declaration: GaussianMixtureEM.Palomar.two_shape_rank
+    source: Lemma 3.2 for two distinct shapes, with an explicit determinant for the Jacobian of the first four coefficients in (3.1).
+  - declaration: GaussianMixtureEM.Palomar.ou_generator
+    source: Section 1. The fitted-density generator along the Ornstein-Uhlenbeck flow preceding (1.4).
+  - declaration: GaussianMixtureEM.Palomar.local_descent_rates
+    source: Lemma 2.2. Local squared-step decrease and slope control imply trapping, finite length, convergence, and both upper powers for the loss and its root.
+  - declaration: GaussianMixtureEM.Palomar.last_crossing_bound
+    source: Proof of Theorem 1.1(ii). The last factor-two crossing yields the lower bound on the root-mean-square location within the invariant region.
+  - declaration: GaussianMixtureEM.Palomar.quadratic_em_step
+    source: The squared-step lower bound on the KL decrease in (2.5), with explicit coordinate bounds on the stated parameter box.
+
 fidelity:
   divergences: >-
     Fourth-order rigidity is proved for two components. The scale coefficient
@@ -71,3 +100,10 @@ fidelity:
     probability spaces and coordinate statistics under the hypotheses in the
     challenge. Identifying the actual EM trajectories with the asymptotic
     regimes in Theorems 2.1 through 2.3 requires further analysis.
+    For several true components, the local rate proofs take the slope and error
+    estimates as hypotheses. The lower rate argument takes the invariant-region
+    estimates as hypotheses. The full location-variance moment rank for three or
+    more distinct shapes, uniform Taylor and KL estimates near a split, and the
+    attaining trajectories with prescribed terminal weights remain unproved in
+    Lean. The OU result differentiates the fitted density. The fixed-target KL
+    derivative in (1.4) also requires differentiation under the integral.

@@ -8,7 +8,18 @@
     "GaussianMixtureEM.Palomar.two_point_coefficient",
     "GaussianMixtureEM.Palomar.power_loss_bound",
     "GaussianMixtureEM.Palomar.product_density",
-    "GaussianMixtureEM.Palomar.product_update"
+    "GaussianMixtureEM.Palomar.product_update",
+    "GaussianMixtureEM.Palomar.mixture_em_update",
+    "GaussianMixtureEM.Palomar.exact_fit_stationary",
+    "GaussianMixtureEM.Palomar.coincident_mixture_obstruction",
+    "GaussianMixtureEM.Palomar.split_trajectories",
+    "GaussianMixtureEM.Palomar.mixture_kl_decrease",
+    "GaussianMixtureEM.Palomar.gaussian_location_jets",
+    "GaussianMixtureEM.Palomar.two_shape_rank",
+    "GaussianMixtureEM.Palomar.ou_generator",
+    "GaussianMixtureEM.Palomar.local_descent_rates",
+    "GaussianMixtureEM.Palomar.last_crossing_bound",
+    "GaussianMixtureEM.Palomar.quadratic_em_step"
   ],
   "permitted_axioms": [
     "propext",

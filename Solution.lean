@@ -4,8 +4,8 @@ public import GaussianMixtureEM
 
 /-! # Proofs of the Palomar statements for Gaussian mixture EM
 
-The one-step results specialize the exact iteration on positive Gaussian fits.
-The moment, descent, and product results use the corresponding library proofs.
+The solution covers single-Gaussian and finite-mixture target laws. The two
+rate arguments expose their local estimates and invariant-region hypotheses.
 -/
 
 @[expose] public section
@@ -124,5 +124,141 @@ theorem product_update (r f g : X → ℝ) (u v : Y → ℝ)
     posteriorCov_transverse P Q r u v hr, posteriorCov_cross P Q r f u hr hu⟩
 
 end Product
+
+section SeveralTargets
+
+open GaussianFit InformationTheory Matrix
+open scoped Topology
+
+/-- Every valid initial fit has a unique infinite EM run. Each step matches both raw target moments. -/
+theorem mixture_em_update {ι : Type u} {κ : Type v} [Fintype ι] [Nonempty ι] [Fintype κ]
+    (τ : GaussianFit κ) (start : GaussianFit ι) :
+    (∃! θ : ℕ → GaussianFit ι, θ 0 = start ∧ ∀ t, IsEMStep τ.law (θ t) (θ (t+1))) ∧
+    ∀ σ : GaussianFit ι, IsEMStep τ.law start σ →
+      (∑ i, σ.weight i * σ.mean i) = ∑ a, τ.weight a * τ.mean a ∧
+      (∑ i, σ.weight i * (σ.mean i^2 + (σ.variance i : ℝ))) =
+        ∑ a, τ.weight a * (τ.mean a^2 + (τ.variance a : ℝ)) := by
+  refine ⟨existsUnique_run τ start, fun σ h ↦ ?_⟩
+  rw [eq_stepTo τ start h]
+  exact stepTo_moments τ start
+
+/-- Every trajectory starting at an exact density fit remains there with zero forward KL. -/
+theorem exact_fit_stationary {ι : Type u} {κ : Type v} [Fintype ι] [Nonempty ι] [Fintype κ] [Nonempty κ]
+    (τ : GaussianFit κ) (θ : ℕ → GaussianFit ι)
+    (hrun : ∀ t, IsEMStep τ.law (θ t) (θ (t+1)))
+    (h : ∀ x, mixture τ.weight τ.component x = mixture (θ 0).weight (θ 0).component x) :
+    ∀ t, θ t = θ 0 ∧ klDiv τ.law (θ t).law = 0 := by
+  have eqt (t : ℕ) : θ t = θ 0 := by
+    induction t with
+    | zero => rfl
+    | succ t ih => rw [eq_stepTo τ _ (hrun t), ih, stepTo_of_exact τ _ h]
+  intro t
+  exact ⟨eqt t, klDiv_eq_zero_iff.mpr (by rw [eqt t]; exact (law_eq_iff_density τ _).mpr h)⟩
+
+/-- Coincident fitted components reach a fixed point of strictly positive forward KL for any target with two or more distinct true Gaussians. -/
+theorem coincident_mixture_obstruction {ι : Type u} {κ : Type v} [Fintype ι] [Nonempty ι]
+    [Fintype κ] [Nontrivial κ] (τ : GaussianFit κ)
+    (hd : Function.Injective (fun a ↦ (τ.mean a, τ.variance a))) (θ : ℕ → GaussianFit ι)
+    (hrun : ∀ t, IsEMStep τ.law (θ t) (θ (t+1)))
+    (hc : ∀ i j, (θ 0).atom i = (θ 0).atom j) :
+    (∀ i, (θ 1).weight i = (θ 0).weight i ∧ (θ 1).mean i = ∫ x, x ∂τ.law ∧
+      ((θ 1).variance i : ℝ) = ∫ x, (x - ∫ y, y ∂τ.law)^2 ∂τ.law) ∧
+    (∀ t, θ (t+1) = θ 1) ∧ 0 < klDiv τ.law (θ 1).law := by
+  exact coincident_run τ hd θ hrun hc
+
+/-- At every EM step, splitting in fixed positive proportions preserves the fitted law and the grouped parameter error. -/
+theorem split_trajectories {ι : Type u} {κ : Type v} {J : ι → Type w}
+    [Fintype ι] [Nonempty ι] [Fintype κ] [DecidableEq κ] [∀ i, Fintype (J i)] [∀ i, Nonempty (J i)]
+    (τ : GaussianFit κ) (g : ι → κ) (c : ∀ i, J i → ℝ)
+    (hc : ∀ i j, 0 < c i j) (hs : ∀ i, ∑ j, c i j = 1)
+    (θ : ℕ → GaussianFit ι) (σ : ℕ → GaussianFit (Σ i, J i))
+    (hθ : ∀ t, IsEMStep τ.law (θ t) (θ (t+1))) (hσ : ∀ t, IsEMStep τ.law (σ t) (σ (t+1)))
+    (hinit : IsSplit c (θ 0) (σ 0)) (t : ℕ) :
+    IsSplit c (θ t) (σ t) ∧ (σ t).law = (θ t).law ∧
+      ∀ δ, WithinError τ (fun z ↦ g z.1) (σ t) δ ↔ WithinError τ g (θ t) δ := by
+  let i := Classical.choice (inferInstance : Nonempty ι)
+  let : Nonempty (Σ i, J i) := ⟨⟨i, Classical.choice (inferInstance : Nonempty (J i))⟩⟩
+  exact split_runs τ c hc hs g θ σ hθ hσ hinit t
+
+/-- The forward KL is finite, decreases at every EM step, and its decrease dominates the complete-data KL gain. -/
+theorem mixture_kl_decrease {ι : Type u} {κ : Type v} [Fintype ι] [Nonempty ι] [Fintype κ]
+    [Nonempty κ] (τ : GaussianFit κ) (θ σ : GaussianFit ι) (h : IsEMStep τ.law θ σ) :
+    klDiv τ.law θ.law = ENNReal.ofReal (forwardKL τ θ) ∧ 0 ≤ forwardKL τ θ ∧
+    forwardKL τ σ ≤ forwardKL τ θ ∧
+    (∑ i, σ.weight i * (Real.log (σ.weight i / θ.weight i) +
+      (Real.log ((θ.variance i : ℝ)/(σ.variance i : ℝ)) +
+      ((σ.variance i : ℝ) + (σ.mean i-θ.mean i)^2)/(θ.variance i : ℝ) - 1)/2)) ≤
+        forwardKL τ θ - forwardKL τ σ := by
+  rw [eq_stepTo τ θ h]
+  exact ⟨(forwardKL_eq τ θ).1, (forwardKL_eq τ θ).2, em_kl_monotone τ θ, em_gain τ θ⟩
+
+/-- Normalized location derivatives at distinct true Gaussians are linearly independent modulo equality almost everywhere. -/
+theorem gaussian_location_jets {κ : Type*} [Fintype κ] [Nonempty κ] (τ : GaussianFit κ)
+    (hd : Function.Injective (fun a ↦ (τ.mean a, τ.variance a))) (N : ℕ) :
+    let ψ (a : κ) (i : ℕ) (x : ℝ) :=
+      iteratedDeriv i (fun m ↦ gaussianPDFReal m (τ.variance a) x) (τ.mean a) /
+        mixture τ.weight τ.component x
+    (∀ a i, MemLp (ψ a i) 2 τ.law) ∧
+    ∀ b : κ → ℕ → ℝ, (∀ᵐ x ∂τ.law, ∑ a, ∑ i ∈ Finset.range N, b a i * ψ a i x = 0) →
+      ∀ a i, i < N → b a i = 0 := by
+  exact ⟨location_jet_memLp τ, location_jets_independent τ hd N⟩
+
+/-- At two distinct shapes the derivative exists in every direction and the four-by-four Jacobian determinant is strictly positive. -/
+theorem two_shape_rank (p q a b c d : ℝ) (hp : 0 < p) (hq : 0 < q) (h : (a,b) ≠ (c,d)) :
+    (∀ (u : Fin 4 → ℝ) (j : Fin 4),
+      HasDerivAt (fun t : ℝ ↦ p * firstFourMoments (a+t*u 0) (b+t*u 1) j +
+        q * firstFourMoments (c+t*u 2) (d+t*u 3) j) ((momentJacobian p q a b c d *ᵥ u) j) 0) ∧
+    (momentJacobian p q a b c d).det = p^2*q^2*((a-c)^4/12+(b-d)^2) ∧
+    0 < (momentJacobian p q a b c d).det := by
+  exact ⟨momentJacobian_derivative p q a b c d, momentJacobian_det p q a b c d,
+    momentJacobian_det_pos hp hq h⟩
+
+/-- Differentiating the fitted mixture along OU evolution gives its second spatial derivative plus the derivative of x times the density. -/
+theorem ou_generator {ι : Type*} [Fintype ι] (θ : GaussianFit ι) (x : ℝ) :
+    HasDerivAt (fun s : ℝ ↦ ∑ i, θ.weight i * gaussianPDFReal (Real.exp (-s) * θ.mean i)
+      (1 + Real.exp (-2*s)*((θ.variance i : ℝ)-1)).toNNReal x)
+      (iteratedDeriv 2 (mixture θ.weight θ.component) x +
+        deriv (fun y ↦ y * mixture θ.weight θ.component y) x) 0 := by
+  exact ou_mixture_derivative θ x
+
+/-- Local squared-step descent and a slope estimate imply trapping, finite length, convergence, and the two upper powers. -/
+theorem local_descent_rates {E : Type*} [MetricSpace E] [CompleteSpace E] (x : ℕ → E)
+    (center : E) (R : ℝ) (n : ℕ) (hn : 0 < n) (a : ℕ → ℝ) {A B : ℝ}
+    (hA : 0 < A) (hB : 0 < B) (ha : ∀ t, 0 ≤ a t)
+    (hlocal : ∀ t, dist (x t) center < R →
+      dist (x t) (x (t+1))^2 ≤ A*(a t^(n+2)-a (t+1)^(n+2)) ∧
+      a t^(n+1) ≤ B * dist (x t) (x (t+1)))
+    (hstart : dist (x 0) center + A*(n+2 : ℕ)*B*a 0 < R) :
+    (∀ t, dist (x t) center < R) ∧ Summable (fun t ↦ dist (x t) (x (t+1))) ∧
+    (∃ z : E, Filter.Tendsto x Filter.atTop (nhds z)) ∧
+    ∀ t : ℕ, 0 < t →
+      let u := (A*B^2)⁻¹ * ((n : ℝ)/(n+2 : ℕ)) * t
+      a t ≤ u ^ (-(n : ℝ)⁻¹) ∧ a t ^ (n+2) ≤ u ^ (-((n+2 : ℕ) : ℝ) / n) := by
+  exact local_convergence x center R n hn a hA hB ha hlocal hstart
+
+/-- A positive splitting scale with controlled jumps and loss in the invariant region has a pointwise lower bound after its first factor-two decrease. -/
+theorem last_crossing_bound (n : ℕ) (hn : 0 < n) (e L : ℕ → ℝ) {A B : ℝ}
+    (hA : 0 < A) (hB : 0 < B) (he : ∀ i, 0 < e i) (hL : ∀ i, 0 ≤ L i)
+    (hjump : ∀ i, e i ≤ 2 * e (i+1))
+    (hdec : ∀ i, (e i - e (i+1))^2 ≤ A * (L i - L (i+1)))
+    (htube : ∀ i, L i ≤ B * e i ^ (n+2))
+    {t : ℕ} (ht : 2 * e t ≤ e 0) :
+    ((A * B * 4^(n+2) * t)⁻¹ : ℝ) ^ (n : ℝ)⁻¹ ≤ e t := by
+  exact crossing_lower_rate n hn e L hA hB he hL hjump hdec htube ht
+
+/-- The squared parameter changes in a full EM step are controlled by forward KL decrease
+on a box with updated weights bounded below and variances bounded above. -/
+theorem quadratic_em_step {ι : Type u} {κ : Type v} [Fintype ι] [Nonempty ι] [Fintype κ]
+    [Nonempty κ] (τ : GaussianFit κ) (θ σ : GaussianFit ι) (h : IsEMStep τ.law θ σ)
+    {w V : ℝ} (hw : 0 < w) (hV : 0 < V) (i : ι)
+    (hw' : w ≤ σ.weight i) (ho : (θ.variance i : ℝ) ≤ V) (hn : (σ.variance i : ℝ) ≤ V) :
+    let G := forwardKL τ θ - forwardKL τ σ
+    (θ.weight i-σ.weight i)^2 ≤ 4*G ∧ (σ.mean i-θ.mean i)^2 ≤ (2*V/w)*G ∧
+      ((σ.variance i : ℝ)-(θ.variance i : ℝ))^2 ≤ (8*V^2/w)*G := by
+  obtain rfl := eq_stepTo τ θ h
+  exact quadratic_step τ θ i hw hV hw' ho hn
+
+end SeveralTargets
+
 end Palomar
 end GaussianMixtureEM

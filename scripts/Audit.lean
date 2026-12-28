@@ -5,6 +5,17 @@ import all GaussianMixtureEM.Hermite
 import all GaussianMixtureEM.Iteration
 import all GaussianMixtureEM.Population
 import all GaussianMixtureEM.Product
+import all GaussianMixtureEM.Coercivity
+import all GaussianMixtureEM.Identifiability
+import all GaussianMixtureEM.Independence
+import all GaussianMixtureEM.Jets
+import all GaussianMixtureEM.Likelihood
+import all GaussianMixtureEM.LocalRates
+import all GaussianMixtureEM.MomentRank
+import all GaussianMixtureEM.OrnsteinUhlenbeck
+import all GaussianMixtureEM.RateStatement
+import all GaussianMixtureEM.Several
+import all GaussianMixtureEM.Target
 import all GaussianMixtureEM
 import all Solution
 import Lean.Util.CollectAxioms

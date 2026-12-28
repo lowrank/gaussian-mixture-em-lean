@@ -33,8 +33,10 @@ theorem sum_responsibility (w : ι → ℝ) (p : ι → X → ℝ) (x : X) (h : 
   simp only [responsibility, ← Finset.sum_div]
   exact div_self h
 
+universe uFit
+
 /-- Parameters of a univariate Gaussian mixture with positive weights and variances. -/
-structure GaussianFit (ι : Type*) [Fintype ι] where
+structure GaussianFit (ι : Type uFit) [Fintype ι] where
   weight : ι → ℝ
   mean : ι → ℝ
   variance : ι → ℝ≥0
